@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zpack version="1.0"
+       xmlns:xsi="http://w3.org"
+       xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/spannerisms/zpack/refs/heads/main/schema/zpack-v1.0.xsd">
+
+  <meta>
+    <name>Amazing sprite</name>
+    <author>Bob</author>
+    <version>9.1</version>
+    <target>Zelda 3 Randomizer</target>
+    <tags>
+      <Awesomeness>10000</Awesomeness>
+      <Ugliness>-9999999</Ugliness>
+    </tags>
+  </meta>
+
+  <contents>
+    <item target="player" type="file" author="Bob" name="Player Sprite">bob.bin</item>
+    <item target="palette" type="inline">red</item>
+  </contents>
+
+</zpack>

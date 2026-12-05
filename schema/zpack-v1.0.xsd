@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <xs:attributeGroup name="PayloadTarget">
+    <xs:attribute name="target" type="xs:string" use="required" />
+  </xs:attributeGroup>
+
+  <xs:attributeGroup name="PayloadMeta">
+    <xs:attribute name="name" type="xs:string" use="optional" />
+    <xs:attribute name="author" type="xs:string" use="optional" />
+  </xs:attributeGroup>
+
+  <xs:complexType name="PayloadItem">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="type" use="required">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="file" />
+              <xs:enumeration value="inline" />
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attributeGroup ref="PayloadMeta" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="TargetedPayloadItem">
+    <xs:simpleContent>
+      <xs:extension base="PayloadItem">
+        <xs:attributeGroup ref="PayloadTarget" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:element name="zpack">
+    <xs:complexType>
+      <xs:all>
+        <xs:element name="meta">
+          <xs:complexType>
+            <xs:all>
+              <xs:element name="name" type="xs:string" />
+              <xs:element name="author" type="xs:string" minOccurs="0" />
+              <xs:element name="version" type="xs:string" minOccurs="0" />
+              <xs:element name="target" type="xs:string" minOccurs="0" />
+
+              <xs:element name="tags" minOccurs="0">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:any namespace="##any" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+
+            </xs:all>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="contents" minOccurs="0">
+          <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="item" type="TargetedPayloadItem" />
+
+              <xs:element name="choice">
+                <xs:complexType>
+                  <xs:choice minOccurs="1" maxOccurs="unbounded">
+                    <xs:element name="item" type="PayloadItem" />
+                  </xs:choice>
+                  <xs:attributeGroup ref="PayloadTarget" />
+                </xs:complexType>
+              </xs:element>
+
+            </xs:choice>
+          </xs:complexType>
+        </xs:element>
+      </xs:all>
+
+      <xs:attribute name="version" type="xs:string" fixed="1.0" use="required" />
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
