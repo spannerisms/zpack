@@ -108,4 +108,9 @@ Payload items in a selection must not include the `target` attribute.
 
 #### target
 
+The target attribute of an item shall be standardized to the NCName XML Schema data type:
+
+* Must begin with a letter or underscore (`_`)
+* May only include letters, numbers, underscores, hyphens, and periods, and modifiers
+
 Target attributes must be unique among direct children of the contents element.
