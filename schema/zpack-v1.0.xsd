@@ -1,37 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:zpack"
+           xmlns="urn:zpack"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="VersionToken">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="[Vv]?[0-9]+(\.[0-9]+){0,3}(-[a-zA-Z0-9.-]+)?(\+[a-zA-Z0-9.-]+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
 
   <xs:attributeGroup name="PayloadTarget">
-    <xs:attribute name="target" type="xs:string" use="required" />
+    <xs:attribute name="target" type="xs:NCName" use="required" />
   </xs:attributeGroup>
 
   <xs:attributeGroup name="PayloadMeta">
-    <xs:attribute name="name" type="xs:string" use="optional" />
-    <xs:attribute name="author" type="xs:string" use="optional" />
+    <xs:attribute name="name" type="xs:token" use="optional" />
+    <xs:attribute name="author" type="xs:token" use="optional" />
+    <xs:anyAttribute namespace="##other" processContents="lax" />
   </xs:attributeGroup>
 
-  <xs:complexType name="PayloadItem">
+  <xs:simpleType name="FilePathToken">
+    <xs:restriction base="xs:token">
+      <xs:pattern value="[^/\\]+([/\\][^/\\]+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="FilePayload">
     <xs:simpleContent>
-      <xs:extension base="xs:string">
-        <xs:attribute name="type" use="required">
-          <xs:simpleType>
-            <xs:restriction base="xs:string">
-              <xs:enumeration value="file" />
-              <xs:enumeration value="inline" />
-            </xs:restriction>
-          </xs:simpleType>
-        </xs:attribute>
+      <xs:extension base="FilePathToken">
         <xs:attributeGroup ref="PayloadMeta" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
-  <xs:complexType name="TargetedPayloadItem">
+  <xs:complexType name="TargetedFilePayload">
     <xs:simpleContent>
-      <xs:extension base="PayloadItem">
+      <xs:extension base="FilePayload">
         <xs:attributeGroup ref="PayloadTarget" />
       </xs:extension>
     </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="InlinePayload">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attributeGroup ref="PayloadMeta" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="TargetedInlinePayload">
+    <xs:simpleContent>
+      <xs:extension base="InlinePayload">
+        <xs:attributeGroup ref="PayloadTarget" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:group name="PayloadTypes">
+    <xs:choice>
+      <xs:element name="file" type="FilePayload" />
+      <xs:element name="inline" type="InlinePayload" />
+    </xs:choice>
+  </xs:group>
+
+  <xs:group name="TargetedPayloadTypes">
+    <xs:choice>
+      <xs:element name="file" type="TargetedFilePayload" />
+      <xs:element name="inline" type="TargetedInlinePayload" />
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="ChoiceType">
+    <xs:group ref="PayloadTypes" minOccurs="1" maxOccurs="unbounded" />
+    <xs:attributeGroup ref="PayloadTarget" />
   </xs:complexType>
 
   <xs:element name="zpack">
@@ -40,10 +83,10 @@
         <xs:element name="meta">
           <xs:complexType>
             <xs:all>
-              <xs:element name="name" type="xs:string" />
-              <xs:element name="author" type="xs:string" minOccurs="0" />
-              <xs:element name="version" type="xs:string" minOccurs="0" />
-              <xs:element name="target" type="xs:string" minOccurs="0" />
+              <xs:element name="name" type="xs:token" />
+              <xs:element name="author" type="xs:token" minOccurs="0" />
+              <xs:element name="version" type="VersionToken" minOccurs="0" />
+              <xs:element name="game" type="xs:token" minOccurs="0" />
 
               <xs:element name="tags" minOccurs="0">
                 <xs:complexType>
@@ -60,23 +103,19 @@
         <xs:element name="contents" minOccurs="0">
           <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
-              <xs:element name="item" type="TargetedPayloadItem" />
-
-              <xs:element name="choice">
-                <xs:complexType>
-                  <xs:choice minOccurs="1" maxOccurs="unbounded">
-                    <xs:element name="item" type="PayloadItem" />
-                  </xs:choice>
-                  <xs:attributeGroup ref="PayloadTarget" />
-                </xs:complexType>
-              </xs:element>
-
+              <xs:group ref="TargetedPayloadTypes" />
+              <xs:element name="choice" type="ChoiceType" />
             </xs:choice>
           </xs:complexType>
+
+          <xs:key name="UniqueTarget">
+            <xs:selector xpath="*"/>
+            <xs:field xpath="@target"/>
+          </xs:key>
         </xs:element>
       </xs:all>
 
-      <xs:attribute name="version" type="xs:string" fixed="1.0" use="required" />
+      <xs:attribute name="version" type="VersionToken" fixed="1.0" use="required" />
     </xs:complexType>
   </xs:element>
 

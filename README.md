@@ -8,6 +8,9 @@ The major selling point of ZPack is that it gives developers control over patchi
 
 Currently, this is not a complete format by design. Target keys are intentionally omitted so that this specification may serve as a template for any project that wants to borrow the same structure with custom targets.
 
+> [!IMPORTANT]
+> This format is still in the drafting phase.
+
 ## For developers
 
 - See [EXAMPLE.xml](EXAMPLE.xml) for an example manifest file

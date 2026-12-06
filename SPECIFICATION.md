@@ -35,7 +35,7 @@ The `meta` element contains child elements for the following:
 * `name` &mdash; the name of the package
 * `author` &mdash; the author of the package
 * `version` &mdash; the package version
-* `target` &mdash; the target game, etc.
+* `game` &mdash; the target game, etc.
 
 The `meta` element also allows a child element named `tags` that holds any number of arbitrary, user-defined key-value pairs.
 
@@ -46,7 +46,7 @@ Example:
     <name>My Sprite</name>
     <author>Me</author>
     <version>5.6</version>
-    <target>Zelda 7</target>
+    <game>Zelda 7</game>
     <tags>
       <Gender>Female</Gender>
       <Age>11</Age>
@@ -54,26 +54,47 @@ Example:
   </meta>
 ```
 
+#### version
+
+The version element must be a valid semantic version string of between 1 and 4 (inclusive) numeric strings separated by dots with an optional `v` prefix, optional `-` alphanumeric suffix, and/or optional `+` alphanumeric suffix.
+
+*Examples of valid versions:*
+
+- `1`
+- `1-yes`
+- `v1.0`
+- `v1.2.3.4`
+- `10.200.3000-alpha+wednesday`
+- `v09.08.13.001-a-1.b-2.c-3+a.b.c`
+
 ### contents
 
 The `contents` element contains any number of child elements declaring optional payloads.
 
-A payload item is declared as an `item` element with a `type` attribute.
+A payload item is declared as an element of a specific name indicating its type.
 
-`type="file"` declares the contents of the element as a path relative to the `assets/` directory of the archive and read it as binary data. A path that resolves to a location outside of the `assets/` directory shall be considered an error and be rejected.
+Valid payload elements are:
 
-*Example: `<item type="file">sprite.bin</item>` locates the file `assets/sprite.bin`.*
+* `<file>[path]</file>` &mdash; contents of the element (`[path]`) are a path relative to the `assets/` directory of the archive and read as binary data. A path that resolves to a location outside of the `assets/` directory shall be considered an error and be rejected.
+* `<inline>[text]</inline>` &mdash; the contents of the element are text data for the consumer to parse.
 
-`type="inline"` declares the contents of the element as text data for the consumer to parse.
+*Example:*
+> `<file>sprite.bin</file>` locates the file `assets/sprite.bin` in the archive
 
 Elements nested directly in the `contents` element must include a `target` attribute declaring the intended destination(s) of the payload.
 
 The ZPack specification does not define valid target values and leaves derived formats for individual projects.
 
-Payloads optionally include meta-data to describe the payload:
+Payload items may optionally include meta-data to describe the payload:
 
 * `name` &mdash; the name of the payload
 * `author` &mdash; the original author of the payload
+
+Payload items may optionally include custom attributes to communicate tool-specific properties. Custom attributes must be scoped explicitly to a namespace. All no-namespace attributes are considered reserved.
+
+The namespace `zpack` shall be reserved.
+
+Tool makers and communities shall define their own namespaces and properties.
 
 #### Absolute payloads
 
@@ -81,5 +102,10 @@ An absolute payload is declared as an `item` element nested directly inside the 
 
 #### Selection payloads
 
-A selection payload is declared with a `choice` element containing at least one `item`. Selection payload elements must include a `target` attribute to be read by the consumer. The consumer shall pick one item from the set. Payload items in a selection shall not include the `target` attribute.
+A selection payload is declared with a `choice` element containing at least one payload item. Selection payload elements must include a `target` attribute to be read by the consumer. The consumer shall select one item from the set.
 
+Payload items in a selection must not include the `target` attribute.
+
+#### target
+
+Target attributes must be unique among direct children of the contents element.
