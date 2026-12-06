@@ -98,7 +98,7 @@ Tool makers and communities shall define their own namespaces and properties.
 
 #### Absolute payloads
 
-An absolute payload is declared as an `item` element nested directly inside the `contents` element. Absolute payload elements must include a `target` attribute to be read by the consumer and a `type` attribute indicating the type of payload.
+An absolute payload is declared as a payload item nested directly inside the `contents` element. Absolute payload elements must include a `target` attribute to be read by the consumer and a `type` attribute indicating the type of payload.
 
 #### Selection payloads
 
