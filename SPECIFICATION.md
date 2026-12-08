@@ -80,7 +80,7 @@ A payload item is declared as an element of a specific name indicating its type.
 
 Valid payload elements are:
 
-* `<file>[path]</file>` &mdash; contents of the element (`[path]`) are a path relative to the `assets/` directory of the archive and read as binary data. A path that resolves to a location outside of the `assets/` directory shall be considered an error and be rejected. Only forward slashes (`/`) may be used as path separators.
+* `<file>[path]</file>` &mdash; contents of the element (`[path]`) are a path relative to the `assets/` directory of the archive and read as binary data. A path that resolves to a location outside of the `assets/` directory shall be considered an error and must be rejected. Only forward slashes (`/`) may be used as path separators.
 * `<inline>[text]</inline>` &mdash; the contents of the element are text data for the consumer to parse.
 
 *Example:*
@@ -90,7 +90,7 @@ Elements nested directly in the `contents` element must include a `target` attri
 
 The ZPack specification does not define valid target values and leaves derived formats for individual projects.
 
-Payload items may optionally include meta-data to describe the payload:
+Payload items may optionally include meta-data attributes to describe the payload:
 
 * `name` &mdash; the name of the payload
 * `author` &mdash; the original author of the payload
