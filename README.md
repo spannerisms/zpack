@@ -13,4 +13,5 @@ Currently, this is not a complete format by design. Target keys are intentionall
 
 ## For developers
 
-- See [EXAMPLE.xml](EXAMPLE.xml) for an example manifest file
+- See [manifest.example.xml](examples/manifest.example.xml) for an example manifest file
+- See [schema] for versioned schema files

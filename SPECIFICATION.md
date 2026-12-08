@@ -26,18 +26,23 @@ A program that accepts ZPack files (a consumer) shall be allowed to reject, amen
 
 The payload of a ZPack file shall be understood as a set of directions defined by a `manifest.xml` at the root of the archive.
 
-The root node of the manifest file is a `zpack` element with a required versioning attribute. The `zpack` element contains two child elements: `meta` and `contents`.
+The root node of the manifest file is a `zpack` element that imports a published ZPack schema. The root must contain the `version` attribute matching said schema. The `zpack` element contains two child elements:
+
+- `meta` &mdash; containing information about the package itself
+- `contents` &mdash; the payloads of the package
+
+Usage of the `contents` element is considered optional. Lack of contents shall be understood as representing no change. The meta information of such a package should express what this default is.
 
 ### meta
 
 The `meta` element contains child elements for the following:
 
-* `name` &mdash; the name of the package
+* `name` *(required)* &mdash; the name of the package
 * `author` &mdash; the author of the package
 * `version` &mdash; the package version
 * `game` &mdash; the target game, etc.
 
-The `meta` element also allows a child element named `tags` that holds any number of arbitrary, user-defined key-value pairs.
+The `meta` element allows a child element named `tags` containing any number of arbitrary, user-defined key-value pairs.
 
 Example:
 
@@ -111,7 +116,7 @@ Payload items in a selection must not include the `target` attribute.
 The target attribute of an item shall be standardized to the NCName XML Schema data type:
 
 * Must begin with a letter or underscore (`_`)
-* May only include letters, numbers, underscores, hyphens, and periods, and modifiers
+* May only include letters, numbers, underscores, hyphens, periods, and modifiers
 
 Target attributes must be unique among direct children of the contents element.
 
@@ -119,6 +124,9 @@ Target attributes must be unique among direct children of the contents element.
 
 Items may be grouped together using the `group` element. Targets within a group must be unique both among themselves, among root payloads, and among payloads of other groups.
 
-Groups may be turned into a **group selection** by placing them under a `groupChoice` element. Target uniqueness of selectable groups shall apply against all selectable groups under the element, as well as payloads and choices at the same level as the selection element, and the children of groups at the same level as the selection element.
+Groups may be turned into a **group selection** by placing them under a `groupChoice` element. Target uniqueness of selectable groups shall be unique amongst their own members, as well as payloads and choices at the same level as the selection element, and the children of groups at the same level as the selection element. Uniqueness across different groups of the same selection element shall not be enforced.
+
+Target uniqueness cannot be validated until all selections are made. *Example: a manifest defines two separate group selection elements each with the same target. End example.* In such cases, the consumer is responsible for collision resolution.
+
 
 Groups shall not contain other groups or group selections.
