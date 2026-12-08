@@ -75,7 +75,7 @@ A payload item is declared as an element of a specific name indicating its type.
 
 Valid payload elements are:
 
-* `<file>[path]</file>` &mdash; contents of the element (`[path]`) are a path relative to the `assets/` directory of the archive and read as binary data. A path that resolves to a location outside of the `assets/` directory shall be considered an error and be rejected.
+* `<file>[path]</file>` &mdash; contents of the element (`[path]`) are a path relative to the `assets/` directory of the archive and read as binary data. A path that resolves to a location outside of the `assets/` directory shall be considered an error and be rejected. Only forward slashes (`/`) may be used as path separators.
 * `<inline>[text]</inline>` &mdash; the contents of the element are text data for the consumer to parse.
 
 *Example:*
@@ -98,11 +98,11 @@ Tool makers and communities shall define their own namespaces and properties.
 
 #### Absolute payloads
 
-An absolute payload is declared as a payload item nested directly inside the `contents` element. Absolute payload elements must include a `target` attribute to be read by the consumer and a `type` attribute indicating the type of payload.
+An absolute payload is declared as a payload item nested directly inside the `contents` element. Absolute payload elements must include a `target` attribute to be read by the consumer.
 
 #### Selection payloads
 
-A selection payload is declared with a `choice` element containing at least one payload item. Selection payload elements must include a `target` attribute to be read by the consumer. The consumer shall select one item from the set.
+A selection payload is declared with a `choice` element containing at least one payload item. Selection payload elements must include a `target` attribute to be read by the consumer. The consumer shall select zero or more elements from the set by any means it chooses.
 
 Payload items in a selection must not include the `target` attribute.
 
@@ -114,3 +114,11 @@ The target attribute of an item shall be standardized to the NCName XML Schema d
 * May only include letters, numbers, underscores, hyphens, and periods, and modifiers
 
 Target attributes must be unique among direct children of the contents element.
+
+### groups
+
+Items may be grouped together using the `group` element. Targets within a group must be unique both among themselves, among root payloads, and among payloads of other groups.
+
+Groups may be turned into a **group selection** by placing them under a `groupChoice` element. Target uniqueness of selectable groups shall apply against all selectable groups under the element, as well as payloads and choices at the same level as the selection element, and the children of groups at the same level as the selection element.
+
+Groups shall not contain other groups or group selections.

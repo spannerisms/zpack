@@ -2,6 +2,7 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
            targetNamespace="urn:zpack"
            xmlns="urn:zpack"
+           xmlns:zpack="urn:zpack"
            elementFormDefault="qualified">
 
   <xs:simpleType name="VersionToken">
@@ -10,112 +11,138 @@
     </xs:restriction>
   </xs:simpleType>
 
-  <xs:attributeGroup name="PayloadTarget">
-    <xs:attribute name="target" type="xs:NCName" use="required" />
-  </xs:attributeGroup>
-
-  <xs:attributeGroup name="PayloadMeta">
-    <xs:attribute name="name" type="xs:token" use="optional" />
-    <xs:attribute name="author" type="xs:token" use="optional" />
-    <xs:anyAttribute namespace="##other" processContents="lax" />
-  </xs:attributeGroup>
-
   <xs:simpleType name="FilePathToken">
     <xs:restriction base="xs:token">
-      <xs:pattern value="[^/\\]+([/\\][^/\\]+)*"/>
+      <xs:pattern value="[^/]+([/][^/]+)*"/>
     </xs:restriction>
   </xs:simpleType>
 
-  <xs:complexType name="FilePayload">
+  <xs:attributeGroup name="PayloadTarget">
+    <xs:attribute name="target" type="xs:NMTOKEN" use="required"/>
+  </xs:attributeGroup>
+
+  <xs:attributeGroup name="PayloadMeta">
+    <xs:attribute name="name" type="xs:token" use="optional"/>
+    <xs:attribute name="author" type="xs:token" use="optional"/>
+    <xs:anyAttribute namespace="##other" processContents="lax"/>
+  </xs:attributeGroup>
+
+  <xs:attributeGroup name="GroupMeta">
+    <xs:attribute name="name" type="xs:token" use="optional"/>
+    <xs:attribute name="author" type="xs:token" use="optional"/>
+    <xs:anyAttribute namespace="##other" processContents="lax"/>
+  </xs:attributeGroup>
+
+  <!-- untargeted payloads -->
+
+  <xs:complexType name="UntargetedFilePayload">
     <xs:simpleContent>
       <xs:extension base="FilePathToken">
-        <xs:attributeGroup ref="PayloadMeta" />
+        <xs:attributeGroup ref="PayloadMeta"/>
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
+
+  <xs:complexType name="UntargetedInlinePayload">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attributeGroup ref="PayloadMeta"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <!-- targeted payloads -->
 
   <xs:complexType name="TargetedFilePayload">
     <xs:simpleContent>
-      <xs:extension base="FilePayload">
-        <xs:attributeGroup ref="PayloadTarget" />
-      </xs:extension>
-    </xs:simpleContent>
-  </xs:complexType>
-
-  <xs:complexType name="InlinePayload">
-    <xs:simpleContent>
-      <xs:extension base="xs:string">
-        <xs:attributeGroup ref="PayloadMeta" />
+      <xs:extension base="UntargetedFilePayload">
+        <xs:attributeGroup ref="PayloadTarget"/>
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
   <xs:complexType name="TargetedInlinePayload">
     <xs:simpleContent>
-      <xs:extension base="InlinePayload">
-        <xs:attributeGroup ref="PayloadTarget" />
+      <xs:extension base="UntargetedInlinePayload">
+        <xs:attributeGroup ref="PayloadTarget"/>
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
-  <xs:group name="PayloadTypes">
-    <xs:choice>
-      <xs:element name="file" type="FilePayload" />
-      <xs:element name="inline" type="InlinePayload" />
-    </xs:choice>
-  </xs:group>
-
-  <xs:group name="TargetedPayloadTypes">
-    <xs:choice>
-      <xs:element name="file" type="TargetedFilePayload" />
-      <xs:element name="inline" type="TargetedInlinePayload" />
-    </xs:choice>
-  </xs:group>
+  <!-- choice -->
 
   <xs:complexType name="ChoiceType">
-    <xs:group ref="PayloadTypes" minOccurs="1" maxOccurs="unbounded" />
-    <xs:attributeGroup ref="PayloadTarget" />
+    <xs:choice minOccurs="1" maxOccurs="unbounded">
+      <xs:element name="file" type="UntargetedFilePayload"/>
+      <xs:element name="inline" type="UntargetedInlinePayload"/>
+    </xs:choice>
+    <xs:attributeGroup ref="PayloadTarget"/>
   </xs:complexType>
 
+  <!-- groupChoice -->
+
+  <xs:complexType name="GroupChoiceType">
+    <xs:sequence>
+      <xs:element name="group" type="GroupContentType" minOccurs="1" maxOccurs="unbounded">
+        <xs:unique name="UniqueTargetInGroupChoiceBranch">
+          <xs:selector xpath="zpack:file | zpack:inline | zpack:choice"/>
+          <xs:field xpath="@target"/>
+        </xs:unique>
+      </xs:element>
+    </xs:sequence>
+    <xs:attributeGroup ref="GroupMeta"/>
+  </xs:complexType>
+
+  <xs:complexType name="GroupContentType">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="file" type="TargetedFilePayload"/>
+      <xs:element name="inline" type="TargetedInlinePayload"/>
+      <xs:element name="choice" type="ChoiceType"/>
+    </xs:choice>
+    <xs:attributeGroup ref="GroupMeta"/>
+  </xs:complexType>
+
+  <!-- root -->
   <xs:element name="zpack">
     <xs:complexType>
       <xs:all>
         <xs:element name="meta">
           <xs:complexType>
             <xs:all>
-              <xs:element name="name" type="xs:token" />
-              <xs:element name="author" type="xs:token" minOccurs="0" />
-              <xs:element name="version" type="VersionToken" minOccurs="0" />
-              <xs:element name="game" type="xs:token" minOccurs="0" />
-
+              <xs:element name="name" type="xs:token"/>
+              <xs:element name="author" type="xs:token" minOccurs="0"/>
+              <xs:element name="version" type="VersionToken" minOccurs="0"/>
+              <xs:element name="game" type="xs:token" minOccurs="0"/>
               <xs:element name="tags" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:any namespace="##any" processContents="lax" minOccurs="0" maxOccurs="unbounded" />
+                    <xs:any namespace="##any" processContents="skip" minOccurs="0" maxOccurs="unbounded"/>
                   </xs:sequence>
                 </xs:complexType>
               </xs:element>
-
             </xs:all>
           </xs:complexType>
         </xs:element>
 
-        <xs:element name="contents" minOccurs="0">
+        <xs:element name="contents" minOccurs="0" maxOccurs="1">
           <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
-              <xs:group ref="TargetedPayloadTypes" />
-              <xs:element name="choice" type="ChoiceType" />
+              <xs:element name="file" type="TargetedFilePayload"/>
+              <xs:element name="inline" type="TargetedInlinePayload"/>
+              <xs:element name="choice" type="ChoiceType"/>
+              <xs:element name="groupChoice" type="GroupChoiceType"/>
+              <xs:element name="group" type="GroupContentType"/>
             </xs:choice>
           </xs:complexType>
 
-          <xs:key name="UniqueTarget">
-            <xs:selector xpath="*"/>
+          <xs:unique name="UniqueTargetInContents">
+            <xs:selector xpath="zpack:file | zpack:inline | zpack:choice | zpack:group//zpack:file | zpack:group//zpack:inline | zpack:group//zpack:choice"/>
             <xs:field xpath="@target"/>
-          </xs:key>
+          </xs:unique>
         </xs:element>
       </xs:all>
 
-      <xs:attribute name="version" type="VersionToken" fixed="1.0" use="required" />
+      <xs:attribute name="version" type="VersionToken" fixed="1.0" use="required"/>
     </xs:complexType>
   </xs:element>
 
