@@ -11,33 +11,100 @@
     </xs:restriction>
   </xs:simpleType>
 
-  <xs:simpleType name="FilePathToken">
+  <xs:simpleType name="BaseFilePathToken">
     <xs:restriction base="xs:token">
-      <xs:pattern value="[^/\\]*[^/\s\\]([/][^/\\]*[^/\s\\])*" />
+    <!--
+
+      (                                    // first chunk
+        \.{1,2}                            // allows leading dots but not by themselves
+        (
+          [^./\s]                          // allows a single character after like .a or ..b
+        |
+          [^./][^/]*[^\s/]                 // allows more complex names but no trailing space
+        )
+      |
+        (
+          \.{3,}                           // allow ... as weird edge case
+        |
+          [^./\s]                          // forbid leading spaces
+        )
+        ([^/]*[^\s/])?                     // content after ...
+      )
+      (                                    // additional chunks
+        /                                  // path seaprator
+        (
+          \.{1,2}                          // allows leading dots but not by themselves
+          (
+            [^./\s]                        // allows a single character like .a or ..b
+          |
+            [^./][^/]*[^\s/]               // allows more names things but no trailing space
+          )
+        |
+          (
+            \.{3,}                         // allow ... as weird edge case
+          |
+            [^./\s]                        // forbid leading spaces
+          )
+          ([^/]*[^\s/])?                   // content after ...
+        )
+      )*                                   // any number of additional chunks
+
+    -->
+      <xs:pattern value="(\.{1,2}([^./\s]|[^./][^/]*[^\s/])|(\.{3,}|[^./\s])([^/]*[^\s/])?)(/(\.{1,2}([^./\s]|[^./][^/]*[^\s/])|(\.{3,}|[^./\s])([^/]*[^\s/])?))*" />
+      <xs:minLength value="1" />
     </xs:restriction>
   </xs:simpleType>
+
+  <!-- rejects further bad file characters -->
+  <xs:simpleType name="FilePathToken">
+    <xs:restriction base="BaseFilePathToken">
+      <xs:pattern value="[^\\:|?*\p{C}&lt;&gt;&quot;]+" />
+    </xs:restriction>
+  </xs:simpleType>
+
+
+  <xs:simpleType name="HexToken">
+    <xs:restriction base="xs:hexBinary">
+      <xs:minLength value="1" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:attributeGroup name="MetaAttributes">
+    <xs:attribute name="name" type="xs:token" use="optional" />
+    <xs:attribute name="author" type="xs:token" use="optional" />
+  </xs:attributeGroup>
+
+  <xs:attributeGroup name="CustomAttributes">
+    <xs:anyAttribute namespace="##other" processContents="lax" />
+  </xs:attributeGroup>
 
   <xs:attributeGroup name="PayloadTarget">
     <xs:attribute name="target" type="xs:NCName" use="required" />
   </xs:attributeGroup>
 
-  <xs:attributeGroup name="PayloadMeta">
-    <xs:attribute name="name" type="xs:token" use="optional" />
-    <xs:attribute name="author" type="xs:token" use="optional" />
-    <xs:anyAttribute namespace="##other" processContents="lax" />
+  <xs:attributeGroup name="PayloadAttributes">
+    <xs:attributeGroup ref="MetaAttributes" />
+    <xs:attributeGroup ref="CustomAttributes" />
   </xs:attributeGroup>
 
-  <xs:attributeGroup name="GroupMeta">
-    <xs:attribute name="name" type="xs:token" use="optional" />
-    <xs:attribute name="author" type="xs:token" use="optional" />
-    <xs:anyAttribute namespace="##other" processContents="lax" />
+  <xs:attributeGroup name="GroupAttributes">
+    <xs:attributeGroup ref="MetaAttributes" />
+    <xs:attributeGroup ref="CustomAttributes" />
   </xs:attributeGroup>
 
   <!-- untargeted payloads -->
   <xs:complexType name="UntargetedFilePayload">
     <xs:simpleContent>
       <xs:extension base="FilePathToken">
-        <xs:attributeGroup ref="PayloadMeta" />
+        <xs:attributeGroup ref="PayloadAttributes" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="UntargetedHexPayload">
+    <xs:simpleContent>
+      <xs:extension base="HexToken">
+        <xs:attributeGroup ref="PayloadAttributes" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
@@ -45,7 +112,7 @@
   <xs:complexType name="UntargetedInlinePayload">
     <xs:simpleContent>
       <xs:extension base="xs:string">
-        <xs:attributeGroup ref="PayloadMeta" />
+        <xs:attributeGroup ref="PayloadAttributes" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
@@ -54,6 +121,14 @@
   <xs:complexType name="TargetedFilePayload">
     <xs:simpleContent>
       <xs:extension base="UntargetedFilePayload">
+        <xs:attributeGroup ref="PayloadTarget" />
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="TargetedHexPayload">
+    <xs:simpleContent>
+      <xs:extension base="UntargetedHexPayload">
         <xs:attributeGroup ref="PayloadTarget" />
       </xs:extension>
     </xs:simpleContent>
@@ -83,7 +158,7 @@
       <xs:element name="inline" type="TargetedInlinePayload" />
       <xs:element name="choice" type="ChoiceType" />
     </xs:choice>
-    <xs:attributeGroup ref="GroupMeta" />
+    <xs:attributeGroup ref="GroupAttributes" />
   </xs:complexType>
 
   <!-- groupChoice -->
@@ -96,7 +171,7 @@
         </xs:unique>
       </xs:element>
     </xs:sequence>
-    <xs:attributeGroup ref="GroupMeta" />
+    <xs:attributeGroup ref="GroupAttributes" />
   </xs:complexType>
 
   <!-- root items -->
@@ -106,11 +181,11 @@
       <xs:element name="author" type="xs:token" minOccurs="0" />
       <xs:element name="version" type="VersionToken" minOccurs="0" />
       <xs:element name="game" type="xs:token" minOccurs="0" />
-      
+
       <xs:element name="tags" type="PackageTags" minOccurs="0" />
     </xs:all>
   </xs:complexType>
-  
+
   <xs:complexType name="PackageTags">
     <xs:sequence>
       <xs:any namespace="##any" processContents="skip" minOccurs="0" maxOccurs="unbounded" />

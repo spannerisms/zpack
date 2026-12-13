@@ -9,16 +9,49 @@
     <name>Amazing sprite</name>
     <author>Bob</author>
     <version>9.1</version>
-    <game>Zelda 3 Randomizer</game>
+    <game>Bob's Randomizer</game>
     <tags>
       <Awesomeness>10000</Awesomeness>
       <Ugliness>-9999999</Ugliness>
+      <Bob>Bob</Bob>
+      <Frank>false</Frank>
     </tags>
   </meta>
 
   <contents>
     <file target="player" author="Bob" name="Player Sprite" myg:compressed="true">bob.bin</file>
-    <inline target="palette">red</inline>
+
+    <choice target="palette">
+      <hex name="red">FF0000</hex>
+      <hex name="green">00FF00</hex>
+      <hex name="blue">0000FF</hex>
+    </choice>
+
+    <group>
+       <inline target="first">FIRST</inline>
+       <inline target="second">SECOND</inline>
+       <inline target="third">THIRD</inline>
+    </group>
+
+    <groupChoice>
+
+      <group name="One">
+        <inline target="girlName">bobette</inline>
+        <inline target="boyName">bob</inline>
+      </group>
+
+      <group name="Two">
+        <inline target="girlName">bobina</inline>
+        <inline target="boyName">bobby</inline>
+      </group>
+
+      <group name="Three">
+        <inline target="girlName">boberella</inline>
+        <inline target="boyName">boblo</inline>
+      </group>
+
+    </groupChoice>
+
   </contents>
 
 </zpack>
