@@ -2,11 +2,29 @@
 
 ## Introduction
 
-The ZPack file format provides a means of sharing and providing one or more changes to an arbitrary game file in a manner that focuses on extensibility, ease of access, dynamic inclusion, and developer enforcement.
+The ZPack file format provides a means of sharing and providing one or more modifications to an arbitrary game file in a manner that focuses on extensibility, ease of access, dynamic inclusion, and developer enforcement.
 
 ## Purpose
 
 Existing formats provide either full change contracts or hyper-specific targets. ZPack aims to provide arbitrary, optional contracts grouped in a single container. The ZPack format does not seek to replace patch files for standalone projects; it intends to serve the niche of individual customization for projects such as randomizers.
+
+The ZPack format bundles modifications as declarative payloads, providing the following benefits:
+
+- **Developer oversight** &ndash; modifications can be validated and rejected individually.
+- **User accessibility** &ndash; human-readable names decrease the technical knowledge required to create packages.
+- **Simpler consumption** &ndash; single-file packages are easy to share and upload; user interfaces are simplified.
+- **Future proofing** &ndash; packages remain valid across game versions; only applications that apply packages require an update.
+
+## Definitions
+
+- **asset** &ndash; content or file to be inserted
+- **consumer** &ndash; application that reads and/or applies ZPack files
+- **implementer** &ndash; application that generates ZPack files
+- **package** &ndash; `.zpack` file conforming to this specification
+- **payload** &ndash; declaration of asset
+- **user** &mdash; individual creating or applying packages via application
+
+This specification uses the following XML terminology: **element**, **attribute**, **contents**.
 
 ## Implementation
 
@@ -20,30 +38,48 @@ FILE.zpack
    └── ...
 ```
 
-A program that accepts ZPacks (a consumer) may reject, amend, reformat, or repurpose any payload contained in the package.
-
-Implementers of this specification shall be responsible for protecting users against known ZIP and XML attack vectors.
+Implementers shall be responsible for protecting users against known ZIP and XML attack vectors.
 
 ## Manifest files
 
-The files of a package shall be understood as a series of requests declared by a `manifest.xml` at the root of the archive.
+The manifest shall be an XML file named `manifest.xml` at the root of the archive. XML is chosen over other serialization formats for its expressive semantics and mature schema validation. A package must contain a manifest.
 
-The root node of the manifest file shall be a `zpack` element that imports a published ZPack schema. The root must contain the `version` attribute matching said schema. The `zpack` element allows two child element.:
+The root of a manifest file shall be a `zpack` element in the `urn:URITBD:zpack` namespace (`xmlns="urn:URITBD:zpack"`). The root must contain the `version` attribute. The `zpack` node may reference a published ZPack schema for said version.
+
+The `zpack` element allows two elements as its children.
 
 ### meta
 
-A package must include the `meta` element which provides information about the package itself.
+The manifest's `zpack` element must include the `meta` element which provides information about the package itself.
 
 The `meta` element must contain the following child elements:
 
-* `name` &mdash; the name of the package
+* `name` &ndash; the name of the package
 
-The `meta` element may also contain the following child elements:
+The `meta` element may contain the following child elements:
 
-* `author` &mdash; the author of the package
-* `version` &mdash; the package version
-* `game` &mdash; the target game, etc.
-* `tags` &mdash; user-defined key-value pairs
+* `author` &ndash; the author of the package
+* `version` &ndash; the package version
+* `game` &ndash; the target game, etc.
+* `properties` &ndash; user-defined key-value pairs
+
+> *Example:* The snippet below is a valid package metadata block.
+>
+> ```xml
+> <meta>
+>   <name>My Sprite</name>
+>   <author>Suzu</author>
+>   <version>5.6</version>
+>   <game>Zelda 27</game>
+>   <properties>
+>     <Gender>Female</Gender>
+>     <Age>11</Age>
+>     <Cuteness>99</Cuteness>
+>   </properties>
+> </meta>
+> ```
+>
+> *End example.*
 
 #### name
 
@@ -57,7 +93,9 @@ The `author` element may be omitted.
 
 #### version
 
-The `version` element shall contain a valid semantic or simplified versioning string of between 1 and 4 (inclusive) numeric strings separated by dots with an optional `v` or `V` prefix, optional `-` alphanumeric suffix, and/or optional `+` alphanumeric suffix. The `version` element may be omitted.
+The `version` element shall contain a valid semantic or simplified versioning string of between 1 and 4 (inclusive) numeric strings separated by dots with an optional `v` or `V` prefix, optional `-` alphanumeric suffix, and/or optional `+` alphanumeric suffix.
+
+The `version` element may be omitted.
 
 > *Example:* The strings below are valid versioning strings.
 >
@@ -72,35 +110,23 @@ The `version` element shall contain a valid semantic or simplified versioning st
 
 #### game
 
-The `game` element shall describe the target game or project the package is designed for. The `game` element may be omitted.
+The `game` element shall describe the target game or project the package is intended for.
 
-#### tags
+The `game` element may be omitted.
 
-The `tags` element may contain any number of arbitrary, user-defined key-value pairs as child elements. Children of the `tags` element must only contain simple content and no child elements themselves. This shall be enforced by implementers of the specification, as it cannot be enforced with schema alone. The `tags` element may be omitted.
+#### properties
 
-> *Example:* The snippet below is a valid package metadata block.
->
-> ```xml
-> <meta>
->   <name>My Sprite</name>
->   <author>Suzu</author>
->   <version>5.6</version>
->   <game>Zelda 27</game>
->   <tags>
->     <Gender>Female</Gender>
->     <Age>11</Age>
->     <Cuteness>99</Cuteness>
->   </tags>
-> </meta>
-> ```
->
-> *End example.*
+The `properties` element may contain any number of arbitrary, user-defined key-value pairs as child elements. Children of the `properties` element must only contain simple content and no child elements themselves. This shall be enforced by implementers of the specification, as it cannot be enforced with schema alone.
+
+The `properties` element may be omitted.
 
 ### Package contents
 
 The `contents` element may contain any number of payload, selection, group, and/or group selection elements.
 
-Packages may omit the `contents` element. An omitted `contents` element shall be understood as representing no change. The metadata of such a package shall express what this lack of change embodies.
+The `contents` element may be omitted. An omitted `contents` element shall be understood as representing no change. The metadata of such a package shall express what this lack of change embodies.
+
+Payloads shall be treated as individual requests to a consumer. Consumers may reject, amend, reformat, or repurpose any payload contained in the package.
 
 ### Payload elements
 
@@ -110,15 +136,17 @@ Valid payload elements:
 
 - `file`
 - `hex`
-- `inline`
+- `text`
 
 #### file
 
-The contents of a `file` element shall be a path relative to the `assets/` directory of the archive and read as binary data. The contents of a `file` element must not be empty.
+The contents of a `file` element shall be a path relative to the `assets/` folder of the archive and read as binary data. The contents of a `file` element must not be empty.
 
 > `<file>[path]</file>`
 
-A path that resolves to a location outside of the `assets/` directory shall be considered invalid and must be rejected. Only forward slashes (`/`) may be used as path separators.
+A path that resolves to a location outside of the `assets/` folder shall be considered invalid and must be rejected. Only forward slashes (`/`) shall be used as path separators.
+
+All paths referenced by file payloads must exist in the `assets/` folder.
 
 The following characters must be rejected from file paths:
 
@@ -139,7 +167,7 @@ File paths must be rejected if they do not meet all the following criteria:
 
 #### hex
 
-The contents of a `hex` element shall be ASCII-encoded bytes without spaces. The contents of a `hex` element must not be empty.
+The contents of a `hex` element shall be ASCII-encoded bytes without spaces. The number of hexadecimal digits shall be even. The contents of a `hex` element must not be empty.
 
 `<hex>[values]</hex>`
 
@@ -153,15 +181,15 @@ Hex elements should not be used for payloads larger than 64 bytes.
 >
 > *End example.*
 
-#### inline
+#### text
 
-The contents of an `inline` element shall be text data for the consumer to parse. The contents of an `inline` element may be empty.
+The contents of a `text` element shall be text data for the consumer to parse. The contents of a `text` element may be empty.
 
-`<inline>[text]</inline>`
+`<text>[text]</text>`
 
 > *Example:* The snippet below declares a textual payload of "i love monkeys".
 >
-> `<inline>i love monkeys</inline>`
+> `<text>i love monkeys</text>`
 >
 > *End example.*
 
@@ -169,12 +197,12 @@ The contents of an `inline` element shall be text data for the consumer to parse
 
 Payload elements may include descriptive metadata attributes:
 
-* `name` &mdash; the name of the payload. This name should be concise and human-readable.
-* `author` &mdash; the original author of the payload
+* `name` &ndash; the name of the payload. This name should be concise and human-readable.
+* `author` &ndash; the original author of the payload
 
-> *Example:* The `inline` element below contains metadata that provides a name for the payload and the author.
+> *Example:* The `text` element below contains metadata that provides a name for the payload and its author.
 >
-> `<inline name="Loud" author="Sally">EXAMPLE</inline>`
+> `<text name="Loud" author="Sally">EXAMPLE</text>`
 >
 > *End example.*
 
@@ -192,9 +220,9 @@ Payload selections may contain a `name` attribute to describe its options. This 
 >
 > ```xml
 > <choice name="Cool" target="example">
->   <inline name="Placeholder">Lorem</inline>
->   <inline>Ipsum</inline>
->   <inline name="Bob" author="Frank">Bob</inline>
+>   <text name="Placeholder">Lorem ipsum</text>
+>   <text>Lorem ip s'more</text>
+>   <text name="Bob" author="Frank">Bob</text>
 > </choice>
 > ```
 >
@@ -204,7 +232,7 @@ Payload selections may contain a `name` attribute to describe its options. This 
 
 #### Payload groups
 
-Items may be grouped together using the `group` element.
+Items may be grouped together using a `group` element.
 
 The targets of children in a group element must be unique against the following:
 
@@ -218,7 +246,7 @@ Groups must only contain payload elements and/or `choice` elements as children.
 
 ### Group selections
 
-Groups may be collected into a **group selection** declared by a `groupChoice` element.
+Groups may be collected into a **group selection** declared with a `groupChoice` element.
 
 Groups selections must only contain `group` elements as children.
 
@@ -234,30 +262,30 @@ In the following cases, target uniqueness cannot be enforced during manifest val
 In such cases, the consumer shall be responsible for collision resolution, as target uniqueness cannot be validated until all selections are made.
 
 > *Example:* The snippet below is valid in the schema as conflicts can not occur until the consumer has made a selection.
-> 
+>
 > ```
 > <groupChoice>
 >   <group>
->     <inline target="A">...</inline>
->     <inline target="B">...</inline>
+>     <text target="A">...</text>
+>     <text target="B">...</text>
 >   </group>
 >
 >   <group>
->     <inline target="A">...</inline>
+>     <text target="A">...</text>
 >   </group>
 >
 >   <group>
->     <inline target="B">...</inline>
+>     <text target="B">...</text>
 >   </group>
+> </groupChoice>
+>
 > <groupChoice>
-> 
-> <groupChoice>
 >   <group>
->     <inline target="B">...</inline>
+>     <text target="B">...</text>
 >   </group>
 >
 >   <group>
->     <inline target="C">...</inline>
+>     <text target="C">...</text>
 >   </group>
 > </groupChoice>
 > ```
@@ -277,12 +305,26 @@ The ZPack specification does not define valid target values and leaves derived f
 
 #### Absolute payloads
 
-An absolute payload any payload element that is a direct child of a `contents` or `group` element. Absolute payload elements must include the `target` attribute.
+An absolute payload is a payload element that is a direct child of a `contents` or `group` element. Absolute payload elements must include the `target` attribute.
 
-### Custom attributes
+### Extensions
 
-Payload elements may include custom attributes to communicate tool-specific properties. Custom attributes must be scoped explicitly to a namespace. No-namespace attributes shall be considered reserved.
+The descendents of the contents element may be extended with custom extension attributes. Extension attributes must be scoped explicitly to a namespace. No-namespace attributes shall be considered reserved.
 
-The namespace `zpack` shall be reserved.
+The namespace name `urn:URITBD:zpack` and prefix 'zpack' shall be reserved. <!-- The URI shall not be interpreted as an indication of target game or project. `alttpr` is chosen as the organization that designed the format. -->
 
-Tool makers and communities shall be responsible for defining and adjudicating custom namespaces and attributes therein.
+Tool-makers and communities shall be responsible for defining and adjudicating extension namespaces and attributes contained therein.
+
+> *Example:* The tag below declares a custom namespace and prefix.
+>
+> `<zpack version="1.0" xmlns="urn:URITBD:zpack" xmlns:mygame="urn:zpack/mygame">`
+>
+> *End example.*
+
+## Assets
+
+All file assets must be located in the `assets/` folder. Packages that contain no file assets may omit the `assets/` folder.
+
+The `assets/` folder should not include files that are not referenced in the manifest.
+
+File assets shall be stored as binary data irrespective of their intended format. File assets containing text should be encoded with UTF-8 and include the BOM (byte order mark).

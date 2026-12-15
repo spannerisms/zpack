@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
-           targetNamespace="urn:zpack"
-           xmlns="urn:zpack"
-           xmlns:zpack="urn:zpack"
+           targetNamespace="urn:URITBD:zpack"
+           xmlns="urn:URITBD:zpack"
+           xmlns:zpack="urn:URITBD:zpack"
            elementFormDefault="qualified">
 
-  <xs:simpleType name="VersionToken">
+  <xs:simpleType name="VersionType">
     <xs:restriction base="xs:token">
       <xs:pattern value="[Vv]?[0-9]+(\.[0-9]+){0,3}(-[a-zA-Z0-9.-]*[a-zA-Z0-9])?(\+[a-zA-Z0-9.-]*[a-zA-Z0-9])?" />
     </xs:restriction>
   </xs:simpleType>
 
-  <xs:simpleType name="BaseFilePathToken">
+  <xs:simpleType name="FilePathBaseType">
     <xs:restriction base="xs:token">
     <!--
 
@@ -31,13 +31,13 @@
         ([^/]*[^\s/])?                     // content after ...
       )
       (                                    // additional chunks
-        /                                  // path seaprator
+        /                                  // path separator
         (
           \.{1,2}                          // allows leading dots but not by themselves
           (
             [^./\s]                        // allows a single character like .a or ..b
           |
-            [^./][^/]*[^\s/]               // allows more names things but no trailing space
+            [^./][^/]*[^\s/]               // allows more complex names but no trailing space
           )
         |
           (
@@ -56,14 +56,13 @@
   </xs:simpleType>
 
   <!-- rejects further bad file characters -->
-  <xs:simpleType name="FilePathToken">
-    <xs:restriction base="BaseFilePathToken">
+  <xs:simpleType name="FilePathType">
+    <xs:restriction base="FilePathBaseType">
       <xs:pattern value="[^\\:|?*\p{C}&lt;&gt;&quot;]+" />
     </xs:restriction>
   </xs:simpleType>
 
-
-  <xs:simpleType name="HexToken">
+  <xs:simpleType name="NonEmptyHexType">
     <xs:restriction base="xs:hexBinary">
       <xs:minLength value="1" />
     </xs:restriction>
@@ -77,68 +76,68 @@
     <xs:attribute name="author" type="xs:token" use="optional" />
   </xs:attributeGroup>
 
-  <xs:attributeGroup name="CustomAttributes">
+  <xs:attributeGroup name="ExtensionAttributes">
     <xs:anyAttribute namespace="##other" processContents="lax" />
   </xs:attributeGroup>
 
-  <xs:attributeGroup name="PayloadTarget">
+  <xs:attributeGroup name="TargetAttribute">
     <xs:attribute name="target" type="xs:NCName" use="required" />
   </xs:attributeGroup>
 
-  <xs:attributeGroup name="PayloadAttributes">
+  <xs:attributeGroup name="PayloadAttributeGroup">
     <xs:attributeGroup ref="NameAttribute" />
     <xs:attributeGroup ref="AuthorAttribute" />
-    <xs:attributeGroup ref="CustomAttributes" />
+    <xs:attributeGroup ref="ExtensionAttributes" />
   </xs:attributeGroup>
 
   <!-- untargeted payloads -->
 
-  <xs:complexType name="UntargetedFilePayload">
+  <xs:complexType name="UntargetedFilePayloadType">
     <xs:simpleContent>
-      <xs:extension base="FilePathToken">
-        <xs:attributeGroup ref="PayloadAttributes" />
+      <xs:extension base="FilePathType">
+        <xs:attributeGroup ref="PayloadAttributeGroup" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
-  <xs:complexType name="UntargetedHexPayload">
+  <xs:complexType name="UntargetedHexPayloadType">
     <xs:simpleContent>
-      <xs:extension base="HexToken">
-        <xs:attributeGroup ref="PayloadAttributes" />
+      <xs:extension base="NonEmptyHexType">
+        <xs:attributeGroup ref="PayloadAttributeGroup" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
-  <xs:complexType name="UntargetedInlinePayload">
+  <xs:complexType name="UntargetedTextPayloadType">
     <xs:simpleContent>
       <xs:extension base="xs:string">
-        <xs:attributeGroup ref="PayloadAttributes" />
+        <xs:attributeGroup ref="PayloadAttributeGroup" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
   <!-- targeted payloads -->
 
-  <xs:complexType name="TargetedFilePayload">
+  <xs:complexType name="TargetedFilePayloadType">
     <xs:simpleContent>
-      <xs:extension base="UntargetedFilePayload">
-        <xs:attributeGroup ref="PayloadTarget" />
+      <xs:extension base="UntargetedFilePayloadType">
+        <xs:attributeGroup ref="TargetAttribute" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
-  <xs:complexType name="TargetedHexPayload">
+  <xs:complexType name="TargetedHexPayloadType">
     <xs:simpleContent>
-      <xs:extension base="UntargetedHexPayload">
-        <xs:attributeGroup ref="PayloadTarget" />
+      <xs:extension base="UntargetedHexPayloadType">
+        <xs:attributeGroup ref="TargetAttribute" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
 
-  <xs:complexType name="TargetedInlinePayload">
+  <xs:complexType name="TargetedTextPayloadType">
     <xs:simpleContent>
-      <xs:extension base="UntargetedInlinePayload">
-        <xs:attributeGroup ref="PayloadTarget" />
+      <xs:extension base="UntargetedTextPayloadType">
+        <xs:attributeGroup ref="TargetAttribute" />
       </xs:extension>
     </xs:simpleContent>
   </xs:complexType>
@@ -147,38 +146,38 @@
 
   <xs:complexType name="ChoiceType">
     <xs:choice minOccurs="1" maxOccurs="unbounded">
-      <xs:element name="file"   type="UntargetedFilePayload" />
-      <xs:element name="hex"    type="UntargetedHexPayload" />
-      <xs:element name="inline" type="UntargetedInlinePayload" />
+      <xs:element name="file"   type="UntargetedFilePayloadType" />
+      <xs:element name="hex"    type="UntargetedHexPayloadType" />
+      <xs:element name="text"   type="UntargetedTextPayloadType" />
     </xs:choice>
     <xs:attributeGroup ref="NameAttribute" />
-    <xs:attributeGroup ref="CustomAttributes" />
-    <xs:attributeGroup ref="PayloadTarget" />
+    <xs:attributeGroup ref="ExtensionAttributes" />
+    <xs:attributeGroup ref="TargetAttribute" />
   </xs:complexType>
 
   <!-- group content (no nested <group> or <groupChoice>) -->
 
-  <xs:complexType name="GroupContentType">
+  <xs:complexType name="GroupType">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="file"   type="TargetedFilePayload" />
-      <xs:element name="hex"    type="TargetedHexPayload" />
-      <xs:element name="inline" type="TargetedInlinePayload" />
+      <xs:element name="file"   type="TargetedFilePayloadType" />
+      <xs:element name="hex"    type="TargetedHexPayloadType" />
+      <xs:element name="text"   type="TargetedTextPayloadType" />
       <xs:element name="choice" type="ChoiceType" />
     </xs:choice>
     <xs:attributeGroup ref="NameAttribute" />
-    <xs:attributeGroup ref="CustomAttributes" />
+    <xs:attributeGroup ref="ExtensionAttributes" />
   </xs:complexType>
 
   <!-- groupChoice -->
 
   <xs:complexType name="GroupChoiceType">
     <xs:sequence>
-      <xs:element name="group" type="GroupContentType" minOccurs="1" maxOccurs="unbounded">
+      <xs:element name="group" type="GroupType" minOccurs="1" maxOccurs="unbounded">
         <xs:unique name="UniqueTargetInGroupChoiceBranch">
           <xs:selector xpath="
               zpack:file
             | zpack:hex
-            | zpack:inline
+            | zpack:text
             | zpack:choice
           " />
           <xs:field xpath="@target" />
@@ -186,54 +185,55 @@
       </xs:element>
     </xs:sequence>
     <xs:attributeGroup ref="NameAttribute" />
-    <xs:attributeGroup ref="CustomAttributes" />
+    <xs:attributeGroup ref="ExtensionAttributes" />
   </xs:complexType>
 
   <!-- root items -->
-  <xs:complexType name="PackageMeta">
+
+  <xs:complexType name="PackageMetaType">
     <xs:all>
-      <xs:element name="name"    type="xs:token" />
-      <xs:element name="author"  type="xs:token"     minOccurs="0" />
-      <xs:element name="version" type="VersionToken" minOccurs="0" />
-      <xs:element name="game"    type="xs:token"     minOccurs="0" />
-      <xs:element name="tags"    type="PackageTags"  minOccurs="0" />
+      <xs:element name="name"        type="xs:token" />
+      <xs:element name="author"      type="xs:token"                minOccurs="0" />
+      <xs:element name="version"     type="VersionType"             minOccurs="0" />
+      <xs:element name="game"        type="xs:token"                minOccurs="0" />
+      <xs:element name="properties"  type="PackagePropertiesType"  minOccurs="0" />
     </xs:all>
   </xs:complexType>
 
-  <xs:complexType name="PackageTags">
+  <xs:complexType name="PackagePropertiesType">
     <xs:sequence>
       <xs:any namespace="##any" processContents="skip" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
   </xs:complexType>
 
-  <xs:complexType name="PackageContents">
+  <xs:complexType name="ContentsType">
     <xs:choice minOccurs="0" maxOccurs="unbounded">
-      <xs:element name="file"        type="TargetedFilePayload" />
-      <xs:element name="hex"         type="TargetedHexPayload" />
-      <xs:element name="inline"      type="TargetedInlinePayload" />
+      <xs:element name="file"        type="TargetedFilePayloadType" />
+      <xs:element name="hex"         type="TargetedHexPayloadType" />
+      <xs:element name="text"        type="TargetedTextPayloadType" />
       <xs:element name="choice"      type="ChoiceType" />
-      <xs:element name="group"       type="GroupContentType" />
+      <xs:element name="group"       type="GroupType" />
       <xs:element name="groupChoice" type="GroupChoiceType" />
     </xs:choice>
   </xs:complexType>
 
   <!-- root -->
 
-  <xs:complexType name="ZPackRoot">
+  <xs:complexType name="ZPackType">
     <xs:all>
-      <xs:element name="meta" type="PackageMeta" />
+      <xs:element name="meta" type="PackageMetaType" />
 
-      <xs:element name="contents" type="PackageContents" minOccurs="0" maxOccurs="1">
+      <xs:element name="contents" type="ContentsType" minOccurs="0">
         <xs:unique name="UniqueTargetInContents">
           <xs:selector xpath="
               zpack:file
             | zpack:hex
-            | zpack:inline
+            | zpack:text
             | zpack:choice
 
             | zpack:group/zpack:file
             | zpack:group/zpack:hex
-            | zpack:group/zpack:inline
+            | zpack:group/zpack:text
             | zpack:group/zpack:choice
           " />
           <xs:field xpath="@target" />
@@ -241,9 +241,9 @@
       </xs:element>
     </xs:all>
 
-    <xs:attribute name="version" type="VersionToken" fixed="1.0" use="required" />
+    <xs:attribute name="version" type="VersionType" fixed="1.0" use="required" />
   </xs:complexType>
 
-  <xs:element name="zpack" type="ZPackRoot" />
+  <xs:element name="zpack" type="ZPackType" />
 
 </xs:schema>

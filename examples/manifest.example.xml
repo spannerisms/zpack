@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zpack version="1.0"
-       xmlns="urn:zpack"
+       xmlns="urn:URITBD:zpack"
        xmlns:myg="urn:zpack-mygame"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="urn:zpack https://raw.githubusercontent.com/spannerisms/zpack/refs/heads/main/schema/zpack-v1.0.xsd">
@@ -10,44 +10,44 @@
     <author>Bob</author>
     <version>9.1</version>
     <game>Bob's Randomizer</game>
-    <tags>
+    <properties>
       <Awesomeness>10000</Awesomeness>
       <Ugliness>-9999999</Ugliness>
       <Bob>Bob</Bob>
       <Frank>false</Frank>
-    </tags>
+    </properties>
   </meta>
 
   <contents>
     <file target="player" author="Bob" name="Player Sprite" myg:compressed="true">bob.bin</file>
 
-    <choice target="palette">
+    <choice target="palette" myg:selection="random">
       <hex name="red">FF0000</hex>
       <hex name="green">00FF00</hex>
       <hex name="blue">0000FF</hex>
     </choice>
 
     <group>
-       <inline target="first">FIRST</inline>
-       <inline target="second">SECOND</inline>
-       <inline target="third">THIRD</inline>
+       <text target="first">FIRST</text>
+       <text target="second">SECOND</text>
+       <text target="third">THIRD</text>
     </group>
 
     <groupChoice>
 
       <group name="One">
-        <inline target="girlName">bobette</inline>
-        <inline target="boyName">bob</inline>
+        <text target="girlName">bobette</text>
+        <text target="boyName">bob</text>
       </group>
 
       <group name="Two">
-        <inline target="girlName">bobina</inline>
-        <inline target="boyName">bobby</inline>
+        <text target="girlName">bobina</text>
+        <text target="boyName">bobby</text>
       </group>
 
       <group name="Three">
-        <inline target="girlName">boberella</inline>
-        <inline target="boyName">boblo</inline>
+        <text target="girlName">boberella</text>
+        <text target="boyName">boblo</text>
       </group>
 
     </groupChoice>
