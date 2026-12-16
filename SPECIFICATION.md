@@ -327,4 +327,4 @@ All file assets must be located in the `assets/` folder. Packages that contain n
 
 The `assets/` folder should not include files that are not referenced in the manifest.
 
-File assets shall be stored as binary data irrespective of their intended format. File assets containing text should be encoded with UTF-8 and include the BOM (byte order mark).
+File assets shall be stored as binary data irrespective of their intended format. File assets containing text should use UTF-8 encoding and omit the BOM (byte order mark).
