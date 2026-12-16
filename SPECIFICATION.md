@@ -44,7 +44,7 @@ Implementers shall be responsible for protecting users against known ZIP and XML
 
 The manifest shall be an XML file named `manifest.xml` at the root of the archive. XML is chosen over other serialization formats for its expressive semantics and mature schema validation. A package must contain a manifest.
 
-The root of a manifest file shall be a `zpack` element in the `urn:URITBD:zpack` namespace (`xmlns="urn:URITBD:zpack"`). The root must contain the `version` attribute. The `zpack` node may reference a published ZPack schema for said version.
+The root of a manifest file shall be a `zpack` element in the `https://alttpr.com/zpack` namespace (`xmlns="https://alttpr.com/zpack"`). The root must contain the `version` attribute. The `zpack` node may reference a published ZPack schema for said version.
 
 The `zpack` element allows two elements as its children.
 
@@ -311,13 +311,13 @@ An absolute payload is a payload element that is a direct child of a `contents` 
 
 The descendents of the contents element may be extended with custom extension attributes. Extension attributes must be scoped explicitly to a namespace. No-namespace attributes shall be considered reserved.
 
-The namespace name `urn:URITBD:zpack` and prefix 'zpack' shall be reserved. <!-- The URI shall not be interpreted as an indication of target game or project. `alttpr` is chosen as the organization that designed the format. -->
+The namespace name `https://alttpr.com/zpack` and prefix 'zpack' shall be reserved. The URI shall not be interpreted as an indication of target game or project. `alttpr` is chosen as the organization that designed the format.
 
 Tool-makers and communities shall be responsible for defining and adjudicating extension namespaces and attributes contained therein.
 
 > *Example:* The tag below declares a custom namespace and prefix.
 >
-> `<zpack version="1.0" xmlns="urn:URITBD:zpack" xmlns:mygame="urn:zpack/mygame">`
+> `<zpack version="1.0" xmlns="https://alttpr.com/zpack" xmlns:mygame="urn:zpack/mygame">`
 >
 > *End example.*
 

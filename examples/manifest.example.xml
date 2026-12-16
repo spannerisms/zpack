@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zpack version="1.0"
-       xmlns="urn:URITBD:zpack"
+       xmlns="https://alttpr.com/zpack"
        xmlns:myg="urn:zpack-mygame"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="urn:zpack https://raw.githubusercontent.com/spannerisms/zpack/refs/heads/main/schema/zpack-v1.0.xsd">
+       xsi:schemaLocation="urn:zpack https://raw.githubusercontent.com/alttpr/zpack/refs/heads/main/schema/zpack-v1.0.xsd">
 
   <meta>
     <name>Amazing sprite</name>
