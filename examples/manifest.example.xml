@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <zpack version="1.0"
        xmlns="https://alttpr.com/zpack"
-       xmlns:myg="urn:zpack:mygame"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="https://alttpr.com/zpack
-        https://raw.githubusercontent.com/alttpr/zpack/refs/tags/v1.0/schema/zpack.xsd">
+       xmlns:bobrando="bob:zpack/bobsrandomizer">
 
   <meta>
     <name>Amazing sprite</name>
@@ -20,35 +17,35 @@
   </meta>
 
   <contents>
-    <file target="player" author="Bob" name="Player Sprite" myg:compressed="true">bob.bin</file>
+    <file target="bobrando.player.gfx" author="Bob" name="Player Sprite" bobrando:compressed="true">bob.bin</file>
 
-    <choice target="palette" myg:selection="random">
-      <hex name="red">FF0000</hex>
-      <hex name="green">00FF00</hex>
-      <hex name="blue">0000FF</hex>
+    <choice target="bobrando.player.palette" bobrando:selection="random">
+      <hex name="Red">FF0000</hex>
+      <hex name="Green">00FF00</hex>
+      <hex name="Blue">0000FF</hex>
     </choice>
 
     <group>
-       <text target="first">FIRST</text>
-       <text target="second">SECOND</text>
-       <text target="third">THIRD</text>
+       <text target="bobrando.msg.first">FIRST</text>
+       <text target="bobrando.msg.second">SECOND</text>
+       <text target="bobrando.msg.third">THIRD</text>
     </group>
 
     <groupChoice>
 
       <group name="One">
-        <text target="girlName">bobette</text>
-        <text target="boyName">bob</text>
+        <text target="bobrando.spouse.girl-name">bobette</text>
+        <text target="bobrando.spouse.boy-name">bob</text>
       </group>
 
       <group name="Two">
-        <text target="girlName">bobina</text>
-        <text target="boyName">bobby</text>
+        <text target="bobrando.spouse.girl-name">bobina</text>
+        <text target="bobrando.spouse.boy-name">bobby</text>
       </group>
 
       <group name="Three">
-        <text target="girlName">boberella</text>
-        <text target="boyName">boblo</text>
+        <text target="bobrando.spouse.girl-name">boberella</text>
+        <text target="bobrando.spouse.boy-name">boblo</text>
       </group>
 
     </groupChoice>

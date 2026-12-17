@@ -313,7 +313,7 @@ The descendents of the contents element may be extended with custom extension at
 
 The namespace name `https://alttpr.com/zpack` and prefix 'zpack' shall be reserved. The URI shall not be interpreted as an indication of target game or project. `alttpr` is chosen as the organization that designed the format.
 
-Tool-makers and communities shall be responsible for defining and adjudicating extension namespaces and attributes contained therein.
+Tool-makers and communities shall be responsible for defining and adjudicating extension namespaces and attributes contained therein. Guidelines on creating an extension are provided in [EXTENSIONS.md](EXTENSIONS.md).
 
 > *Example:* The tag below declares a custom namespace and prefix.
 >
